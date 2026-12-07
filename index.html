@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sổ Tay Tư Duy: Thiết Kế Giao Diện Web (IT216-K26)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    body {
+      background-color: #ece8df;
+      color: #1e293b;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .notebook-paper {
+      background-color: #fffefb;
+      background-image: linear-gradient(to bottom, transparent 31px, #f4f1ea 32px);
+      background-size: 100% 32px;
+      box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(203, 213, 225, 0.75);
+    }
+    .notebook-margin-line {
+      border-left: 2px solid #fda4af;
+    }
+    .hl-yellow {
+      background: linear-gradient(104deg, rgba(254,240,138,0) 0%, rgba(254,240,138,0.85) 3%, rgba(254,240,138,0.7) 97%, rgba(254,240,138,0) 100%);
+      padding: 0 4px;
+      border-radius: 3px;
+    }
+    .hl-green {
+      background: linear-gradient(104deg, rgba(187,247,208,0) 0%, rgba(187,247,208,0.8) 3%, rgba(187,247,208,0.65) 97%, rgba(187,247,208,0) 100%);
+      padding: 0 4px;
+      border-radius: 3px;
+    }
+    .sticky-note {
+      background: #fef9c3;
+      border: 1px solid #fde047;
+    }
+    .en-term {
+      border-bottom: 1.5px dashed #dc2626;
+      color: #b91c1c;
+      font-weight: 700;
+      cursor: help;
+      position: relative;
+      display: inline-block;
+    }
+    .en-term:hover::after {
+      content: attr(data-vi);
+      position: absolute;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      z-index: 60;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .spiral-ring {
+      width: 18px;
+      height: 8px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #64748b, #cbd5e1, #475569);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      color: #334155;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover {
+      background-color: #f5f5f4;
+    }
+    .nav-btn-active {
+      background-color: #fef2f2 !important;
+      color: #b91c1c !important;
+      font-weight: 800 !important;
+      border-color: #fecaca !important;
+    }
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 99px;
+    }
+    @media print {
+      body { height: auto !important; overflow: visible !important; background: white; }
+      .no-print { display: none !important; }
+      .tab-section { display: block !important; page-break-after: always; }
+      .notebook-paper { box-shadow: none; background-image: none; }
+    }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col py-3 px-3 md:px-6 select-none">
+
+  <!-- ==================== HEADER TỐI GIẢN ==================== -->
+  <header class="max-w-7xl w-full mx-auto mb-3 flex items-center justify-between shrink-0 no-print">
+    <div class="flex items-center gap-2.5">
+      <span class="w-8 h-8 rounded-lg bg-red-600 text-white flex items-center justify-center text-base shadow-sm">📓</span>
+      <div>
+        <h1 class="text-sm md:text-base font-black text-slate-900 leading-tight">Sổ Tay Tư Duy: Thiết Kế Giao Diện Web (IT216-K26)</h1>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <a href="Luyen_Tap_IT216_De01.pdf" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-sm transition">
+        📝 Luyện đề (PDF)
+      </a>
+      <button onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-stone-100 text-slate-700 font-bold text-xs border border-stone-300 shadow-sm transition">
+        🖨️ In / PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== LAYOUT CHÍNH 2 CỘT KHÔNG CUỘN TRANG ==================== -->
+  <div class="max-w-7xl w-full mx-auto flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- CỘT TRÁI: MỤC LỤC TƯ DUY (CHỌN CÁI NÀO ACTIVE CÁI ĐÓ) -->
+    <aside class="lg:col-span-3 bg-white/95 rounded-2xl p-3.5 border border-stone-300 shadow-sm flex flex-col justify-between overflow-y-auto no-print">
+      <div class="space-y-1 text-xs" id="sidebarNav">
+        <div class="font-black text-red-600 uppercase tracking-wider text-[11px] px-2 pb-2 mb-1 border-b border-stone-200 flex items-center gap-2">
+          <span>🧭</span> BẢN ĐỒ TƯ DUY
+        </div>
+
+        <button onclick="selectTab('map')" id="nav-map" class="nav-btn nav-btn-active">
+          0. Bức tranh toàn cảnh
+        </button>
+
+        <button onclick="selectTab('sec1')" id="nav-sec1" class="nav-btn">
+          <div>1. Luồng đi &amp; Dễ dùng</div>
+          <div class="text-[10px] text-slate-400 font-normal">UI/UX · Flow · 10 Heuristics</div>
+        </button>
+
+        <button onclick="selectTab('sec2')" id="nav-sec2" class="nav-btn">
+          <div>2. Thị giác &amp; Dẫn mắt</div>
+          <div class="text-[10px] text-slate-400 font-normal">Màu 60-30-10 · WCAG · Chữ · Lưới</div>
+        </button>
+
+        <button onclick="selectTab('sec3')" id="nav-sec3" class="nav-btn">
+          <div>3. Khung Co Giãn (Figma)</div>
+          <div class="text-[10px] text-slate-400 font-normal">Frame · Constraints · Auto Layout</div>
+        </button>
+
+        <button onclick="selectTab('sec4')" id="nav-sec4" class="nav-btn">
+          <div>4. Hệ thống hóa (System)</div>
+          <div class="text-[10px] text-slate-400 font-normal">Component · Properties · Variables</div>
+        </button>
+
+        <button onclick="selectTab('sec5')" id="nav-sec5" class="nav-btn">
+          <div>5. Tương tác &amp; Kiểm định</div>
+          <div class="text-[10px] text-slate-400 font-normal">Prototype · Microcopy · AI Checker</div>
+        </button>
+
+        <div class="pt-2 mt-2 border-t border-stone-200 space-y-1">
+          <button onclick="selectTab('pitfalls')" id="nav-pitfalls" class="nav-btn">
+            🚨 8 Lỗi Cấm Làm Tay
+          </button>
+          <button onclick="selectTab('cheatsheet')" id="nav-cheatsheet" class="nav-btn">
+            ⌨️ Phím tắt Figma
+          </button>
+          <button onclick="selectTab('glossary')" id="nav-glossary" class="nav-btn">
+            🔤 Từ điển Anh–Việt
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CỘT PHẢI: TRANG SỔ TAY HIỂN THỊ TỪNG MỤC (KHÔNG CUỘN TRANG) -->
+    <main class="lg:col-span-9 notebook-paper rounded-2xl flex overflow-hidden min-h-0">
+
+      <!-- Gáy lò xo -->
+      <div class="w-7 bg-[#f5f2eb] border-r border-stone-200 flex flex-col justify-around items-center py-6 shrink-0 no-print">
+        <div class="spiral-ring"></div><div class="spiral-ring"></div><div class="spiral-ring"></div>
+        <div class="spiral-ring"></div><div class="spiral-ring"></div><div class="spiral-ring"></div>
+        <div class="spiral-ring"></div><div class="spiral-ring"></div><div class="spiral-ring"></div>
+        <div class="spiral-ring"></div><div class="spiral-ring"></div>
+      </div>
+
+      <!-- Khung nội dung vừa khít 1 màn hình -->
+      <div class="flex-1 notebook-margin-line p-5 md:p-7 overflow-y-auto">
+
+        <!-- ============================================================ -->
+        <!-- 0. BỨC TRANH TOÀN CẢNH -->
+        <!-- ============================================================ -->
+        <section id="tab-map" class="tab-section space-y-5">
+          <h2 class="text-xl md:text-2xl font-black text-slate-900 border-b-2 border-red-200 pb-2">
+            0. Quy Trình Tư Duy 5 Bước Tạo Ra Giao Diện App / Web
+          </h2>
+
+          <div class="bg-white border border-stone-200 rounded-2xl p-4 overflow-x-auto shadow-sm">
+            <svg width="740" height="105" viewBox="0 0 740 105" class="font-sans mx-auto">
+              <g onclick="selectTab('sec1')" class="cursor-pointer">
+                <rect x="5" y="15" width="128" height="75" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+                <text x="69" y="37" text-anchor="middle" fill="#be123c" font-size="11" font-weight="900">1. ĐI ĐÂU?</text>
+                <text x="69" y="54" text-anchor="middle" fill="#334155" font-size="10" font-weight="bold">Luồng &amp; Dễ dùng</text>
+                <text x="69" y="70" text-anchor="middle" fill="#64748b" font-size="9">UX · Flow · Heuristics</text>
+              </g>
+              <line x1="133" y1="52" x2="152" y2="52" stroke="#64748b" stroke-width="2"/>
+
+              <g onclick="selectTab('sec2')" class="cursor-pointer">
+                <rect x="155" y="15" width="128" height="75" rx="12" fill="#fefce8" stroke="#ca8a04" stroke-width="1.5"/>
+                <text x="219" y="37" text-anchor="middle" fill="#a16207" font-size="11" font-weight="900">2. NHÌN GÌ?</text>
+                <text x="219" y="54" text-anchor="middle" fill="#334155" font-size="10" font-weight="bold">Thị giác &amp; Dẫn mắt</text>
+                <text x="219" y="70" text-anchor="middle" fill="#64748b" font-size="9">Màu · WCAG · Chữ · Lưới</text>
+              </g>
+              <line x1="283" y1="52" x2="302" y2="52" stroke="#64748b" stroke-width="2"/>
+
+              <g onclick="selectTab('sec3')" class="cursor-pointer">
+                <rect x="305" y="15" width="128" height="75" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+                <text x="369" y="37" text-anchor="middle" fill="#047857" font-size="11" font-weight="900">3. CO GIÃN SAO?</text>
+                <text x="369" y="54" text-anchor="middle" fill="#334155" font-size="10" font-weight="bold">Khung Figma chuẩn</text>
+                <text x="369" y="70" text-anchor="middle" fill="#64748b" font-size="9">Frame · Auto Layout</text>
+              </g>
+              <line x1="433" y1="52" x2="452" y2="52" stroke="#64748b" stroke-width="2"/>
+
+              <g onclick="selectTab('sec4')" class="cursor-pointer">
+                <rect x="455" y="15" width="128" height="75" rx="12" fill="#faf5ff" stroke="#9333ea" stroke-width="1.5"/>
+                <text x="519" y="37" text-anchor="middle" fill="#7e22ce" font-size="11" font-weight="900">4. SỬA NHANH?</text>
+                <text x="519" y="54" text-anchor="middle" fill="#334155" font-size="10" font-weight="bold">Hệ thống hóa</text>
+                <text x="519" y="70" text-anchor="middle" fill="#64748b" font-size="9">Component · Variables</text>
+              </g>
+              <line x1="583" y1="52" x2="602" y2="52" stroke="#64748b" stroke-width="2"/>
+
+              <g onclick="selectTab('sec5')" class="cursor-pointer">
+                <rect x="605" y="15" width="130" height="75" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+                <text x="670" y="37" text-anchor="middle" fill="#1d4ed8" font-size="11" font-weight="900">5. CHẠY THẬT?</text>
+                <text x="670" y="54" text-anchor="middle" fill="#334155" font-size="10" font-weight="bold">Tương tác &amp; Soi lỗi</text>
+                <text x="670" y="70" text-anchor="middle" fill="#64748b" font-size="9">Prototype · AI · Bàn giao</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
+            <div onclick="selectTab('sec1')" class="p-3.5 bg-white border border-stone-200 hover:border-red-400 rounded-xl cursor-pointer transition">
+              <div class="font-black text-red-600">1. Luồng đi &amp; Dễ dùng</div>
+              <p class="text-slate-600 text-[11px] mt-1">Nghĩ đúng trải nghiệm (<span class="en-term" data-vi="Trải nghiệm người dùng">UX</span>), vẽ đường đi không tắc (<span class="en-term" data-vi="Luồng thao tác người dùng">User Flow</span>) và kiểm tra theo 10 quy tắc dễ dùng.</p>
+            </div>
+            <div onclick="selectTab('sec2')" class="p-3.5 bg-white border border-stone-200 hover:border-amber-400 rounded-xl cursor-pointer transition">
+              <div class="font-black text-amber-700">2. Thị giác &amp; Dẫn mắt</div>
+              <p class="text-slate-600 text-[11px] mt-1">Phối màu <strong>60-30-10</strong>, đo tương phản <span class="en-term" data-vi="Chuẩn dễ đọc Web">WCAG</span>, đặt cỡ chữ 5 tầng và xếp theo lưới bội số của 8.</p>
+            </div>
+            <div onclick="selectTab('sec3')" class="p-3.5 bg-white border border-stone-200 hover:border-emerald-400 rounded-xl cursor-pointer transition">
+              <div class="font-black text-emerald-700">3. Khung Co Giãn trên Figma</div>
+              <p class="text-slate-600 text-[11px] mt-1">Dùng <span class="en-term" data-vi="Khung chứa chuẩn trong Figma">Frame</span> và <span class="en-term" data-vi="Bố cục tự động co giãn (Shift+A)">Auto Layout</span> (Hug / Fill / Fixed) để màn hình không vỡ.</p>
+            </div>
+            <div onclick="selectTab('sec4')" class="p-3.5 bg-white border border-stone-200 hover:border-purple-400 rounded-xl cursor-pointer transition">
+              <div class="font-black text-purple-700">4. Hệ thống hóa &amp; 5. Chạy thử</div>
+              <p class="text-slate-600 text-[11px] mt-1">Dùng <span class="en-term" data-vi="Thành phần gốc tái sử dụng">Component</span> &amp; <span class="en-term" data-vi="Biến thiết kế lưu màu/cỡ">Variables</span>, nối <span class="en-term" data-vi="Bản mẫu bấm chạy thử">Prototype</span> và soi lỗi bằng AI Checker.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- 1. TƯ DUY LUỒNG ĐI & TÍNH DỄ DÙNG -->
+        <!-- ============================================================ -->
+        <section id="tab-sec1" class="tab-section hidden space-y-4">
+          <h2 class="text-xl md:text-2xl font-black text-slate-900 border-b-2 border-rose-200 pb-2">
+            1. Tư Duy Luồng Đi &amp; Tính Dễ Dùng
+          </h2>
+
+          <div onclick="openTopicModal('ui-ux')" class="p-3.5 bg-white border border-stone-200 hover:border-red-400 rounded-2xl cursor-pointer transition grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-2.5 bg-red-50/70 rounded-xl">
+              <div class="font-black text-red-600">🎨 <span class="en-term" data-vi="User Interface — Giao diện người dùng">UI</span> = Phần nhìn thấy &amp; chạm vào</div>
+              <p class="text-slate-600 text-[11px] mt-0.5">Màu sắc, bo góc, cỡ chữ, hình ảnh. UI đẹp tạo thiện cảm ban đầu.</p>
+            </div>
+            <div class="p-2.5 bg-emerald-50/70 rounded-xl">
+              <div class="font-black text-emerald-700">⚡ <span class="en-term" data-vi="User Experience — Trải nghiệm người dùng">UX</span> = Kết quả &amp; cảm giác sử dụng</div>
+              <p class="text-slate-600 text-[11px] mt-0.5">Quy trình nhanh, ít bước, báo lỗi sớm và minh bạch chi phí.</p>
+            </div>
+          </div>
+
+          <div onclick="openTopicModal('flow-wireframe')" class="p-3.5 bg-white border border-stone-200 hover:border-red-400 rounded-2xl cursor-pointer transition grid grid-cols-1 md:grid-cols-2 gap-4 text-[11px]">
+            <div class="space-y-1 text-slate-700">
+              <div class="font-black text-slate-900 text-xs">🗺️ Sơ đồ <span class="en-term" data-vi="Luồng thao tác người dùng">User Flow</span></div>
+              <div>⭕ <strong>Oval:</strong> Bắt đầu / Kết thúc · ▭ <strong>Chữ nhật:</strong> Thao tác</div>
+              <div>◇ <strong>Hình thoi:</strong> Điều kiện Có/Không · ➔ <strong>Cấm nhánh cụt!</strong></div>
+            </div>
+            <div class="space-y-1 text-slate-700">
+              <div class="font-black text-slate-900 text-xs">✍️ <span class="en-term" data-vi="Khung xương phác thảo thô">Wireframe Low-fi</span></div>
+              <div>1. Chỉ dùng <strong>Đen – Trắng – Xám</strong> · 2. Ảnh vẽ hộp chéo (X)</div>
+              <div>3. Dùng <strong>chữ thật</strong>, <strong class="text-red-600">cấm dùng Lorem Ipsum</strong>.</div>
+            </div>
+          </div>
+
+          <div onclick="openTopicModal('heuristics')" class="p-3.5 bg-white border border-stone-200 hover:border-red-400 rounded-2xl cursor-pointer transition space-y-2">
+            <div class="font-black text-slate-900 text-xs">🛡️ 10 Nguyên tắc <span class="en-term" data-vi="10 quy tắc đánh giá tính dễ dùng của Jakob Nielsen">Usability Heuristics</span></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5 text-[11px] text-slate-700">
+              <div class="p-1.5 bg-rose-50/70 rounded"><strong class="text-red-700">#1 Trạng thái rõ ràng:</strong> Hiện rõ tình trạng &amp; tách dòng phụ phí.</div>
+              <div class="p-1.5 bg-rose-50/70 rounded"><strong class="text-red-700">#5 Phòng ngừa lỗi:</strong> Khóa nút trước khi sai (quá hạn / đóng cửa).</div>
+              <div class="p-1.5 bg-slate-50 rounded"><strong>#2 Ngôn ngữ đời thực:</strong> Tiếng Việt tự nhiên, cấm mã lỗi.</div>
+              <div class="p-1.5 bg-slate-50 rounded"><strong>#3 Quyền tự do (Undo):</strong> Lỡ xóa phải có Hoàn tác.</div>
+              <div class="p-1.5 bg-slate-50 rounded"><strong>#4 Nhất quán:</strong> Nút chính đồng nhất màu, cỡ, vị trí.</div>
+              <div class="p-1.5 bg-slate-50 rounded"><strong>#6 Nhận diện thay nhớ:</strong> Hiện sẵn Voucher để bấm chọn.</div>
+              <div class="p-1.5 bg-slate-50 rounded"><strong>#7 Lối tắt:</strong> Đặt lại đơn cũ / lọc nhanh 1 chạm.</div>
+              <div class="p-1.5 bg-slate-50 rounded"><strong>#8 Tối giản:</strong> Bỏ banner rác che nút chốt đơn.</div>
+              <div class="p-1.5 bg-rose-50/70 rounded"><strong class="text-red-700">#9 Sửa lỗi có lối thoát:</strong> Nêu lý do + cách khắc phục ngay.</div>
+              <div class="p-1.5 bg-slate-50 rounded"><strong>#10 Trợ giúp gọn:</strong> Dấu <code>(?)</code> &amp; popup quy định dễ mở.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- 2. TƯ DUY THỊ GIÁC & DẪN MẮT -->
+        <!-- ============================================================ -->
+        <section id="tab-sec2" class="tab-section hidden space-y-4">
+          <h2 class="text-xl md:text-2xl font-black text-slate-900 border-b-2 border-amber-200 pb-2">
+            2. Tư Duy Thị Giác &amp; Dẫn Mắt Người Dùng
+          </h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div onclick="openTopicModal('color-wcag')" class="p-4 bg-white border border-stone-200 hover:border-amber-500 rounded-2xl cursor-pointer transition space-y-2">
+              <div class="font-black text-slate-900 text-sm">🎨 Màu sắc: <strong>60-30-10</strong></div>
+              <p class="text-[11px] text-slate-600">Xanh lá (Sẵn sàng) · Xanh dương (Tin cậy) · Cam (Chú ý) · Đỏ (Lỗi/Quá hạn). <span class="hl-yellow font-bold">Luôn kèm chữ, không dùng màu đơn độc!</span></p>
+              <div class="w-full h-6 rounded-lg overflow-hidden flex text-[10px] font-bold border">
+                <div class="w-[60%] bg-slate-100 text-slate-700 flex items-center justify-center">60% Nền dịu</div>
+                <div class="w-[30%] bg-slate-800 text-white flex items-center justify-center">30% Thẻ</div>
+                <div class="w-[10%] bg-teal-700 text-white flex items-center justify-center">10%</div>
+              </div>
+            </div>
+
+            <div onclick="openTopicModal('color-wcag')" class="p-4 bg-white border border-stone-200 hover:border-amber-500 rounded-2xl cursor-pointer transition space-y-2">
+              <div class="font-black text-slate-900 text-sm">👁️ Tương phản <span class="en-term" data-vi="Chuẩn dễ đọc Web mức AA">WCAG AA</span></div>
+              <div class="space-y-1 text-[11px] text-slate-700">
+                <div>• <strong>Chữ thường (&lt; 18pt):</strong> Tối thiểu <strong class="hl-green">4,5 : 1</strong>.</div>
+                <div>• <strong>Chữ lớn (&ge; 18pt hoặc 14pt đậm) &amp; UI:</strong> Tối thiểu <strong class="hl-green">3,0 : 1</strong>.</div>
+                <div>• <strong>Đổi sang <span class="en-term" data-vi="Giao diện nền tối">Dark Mode</span>:</strong> Phải đo lại từng cặp màu!</div>
+              </div>
+            </div>
+
+            <div onclick="openTopicModal('typography')" class="p-4 bg-white border border-stone-200 hover:border-amber-500 rounded-2xl cursor-pointer transition space-y-2">
+              <div class="font-black text-slate-900 text-sm">🔤 Chữ (<span class="en-term" data-vi="Nghệ thuật chọn và trình bày chữ">Typography</span>)</div>
+              <div class="space-y-1 text-[11px] text-slate-700">
+                <div>• <span class="en-term" data-vi="Khoảng cách dòng">Line-height</span>: <strong>1,4–1,6×</strong> (&le;16px chống dính dấu) · <strong>1,2–1,35×</strong> (&gt;16px).</div>
+                <div>• <strong>5 tầng chữ:</strong> H1 (Số tiền 24–32px Bold) ➔ H2 ➔ H3 ➔ Body ➔ Caption.</div>
+                <div>• <strong><span class="en-term" data-vi="Chữ đơn cách phân biệt 0 và O">Monospace</span>:</strong> Dùng cho mã thiết bị <code>CR-101</code>, biển số, mã đơn.</div>
+              </div>
+            </div>
+
+            <div onclick="openTopicModal('grid-scan')" class="p-4 bg-white border border-stone-200 hover:border-amber-500 rounded-2xl cursor-pointer transition space-y-2">
+              <div class="font-black text-slate-900 text-sm">📐 Lưới (<span class="en-term" data-vi="Lưới bội số của 8">8pt Grid</span>) &amp; Quét mắt</div>
+              <div class="space-y-1 text-[11px] text-slate-700">
+                <div>• <strong>Số cột:</strong> Mobile <strong>4</strong> (Margin 16, Gutter 16) · Tablet <strong>8</strong> · Desktop <strong>12</strong>.</div>
+                <div>• <strong>Khoảng cách bội số 8:</strong> <code>8, 16, 24, 32, 48px</code> (nút cao &ge; 48px).</div>
+                <div>• <strong>Quét mắt:</strong> <strong>F-Pattern</strong> (danh sách) · <strong>Z-Pattern</strong> (màn chốt đơn).</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- 3. TƯ DUY DỰNG KHUNG CO GIÃN TRÊN FIGMA -->
+        <!-- ============================================================ -->
+        <section id="tab-sec3" class="tab-section hidden space-y-4">
+          <h2 class="text-xl md:text-2xl font-black text-slate-900 border-b-2 border-emerald-200 pb-2">
+            3. Tư Duy Khung Co Giãn Trên Figma
+          </h2>
+
+          <div onclick="openTopicModal('frame-constraints')" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs cursor-pointer">
+            <div class="p-4 bg-emerald-50/70 border border-emerald-300 hover:border-emerald-500 rounded-2xl space-y-1.5 transition">
+              <div class="font-black text-emerald-800 text-sm">1. <span class="en-term" data-vi="Khung chứa chuẩn trong Figma">Frame (F)</span> vs <span class="en-term" data-vi="Nhóm gom tạm các lớp">Group (Ctrl+G)</span></div>
+              <p class="text-[11px] text-slate-700 leading-relaxed">
+                Chỉ <strong>Frame</strong> có nền, bo góc, cắt nội dung tràn (<span class="en-term" data-vi="Cắt bỏ phần tràn ra ngoài khung">Clip content</span>) và bật Auto Layout. Gỡ Group thừa bằng <code>Ctrl+Shift+G</code>.
+              </p>
+            </div>
+
+            <div class="p-4 bg-white border border-stone-200 hover:border-emerald-500 rounded-2xl space-y-1.5 transition">
+              <div class="font-black text-slate-900 text-sm">2. <span class="en-term" data-vi="Ràng buộc neo vị trí vào khung cha">Constraints</span> (Khung lớn)</div>
+              <p class="text-[11px] text-slate-700 leading-relaxed">
+                Đặt <strong>Right</strong> cho cột bám phải, <strong>Bottom</strong> cho nút bám đáy, <strong>Left &amp; Right</strong> để thanh tiêu đề giãn 2 bên (tránh dùng <code>Scale</code>).
+              </p>
+            </div>
+          </div>
+
+          <div onclick="openTopicModal('autolayout')" class="p-4 bg-white border border-stone-200 hover:border-emerald-500 rounded-2xl cursor-pointer transition space-y-3 text-xs">
+            <div class="font-black text-slate-900 text-sm">3. <span class="en-term" data-vi="Bố cục tự động co giãn (Shift + A)">Auto Layout</span> &amp; 3 chế độ <span class="en-term" data-vi="Chế độ co giãn kích thước">Resizing</span></div>
+            <p class="text-[11px] text-slate-600">Bọc khung bằng <code>Shift + A</code>, đặt hướng xếp (Dọc / Ngang / <strong>Wrap</strong> tự xuống dòng), <strong>Gap</strong> (<code>Auto</code> đẩy 2 mép), <strong>Padding</strong> và chọn W / H:</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px]">
+              <div class="p-3 bg-slate-50 border rounded-xl space-y-1">
+                <div class="font-black text-slate-900">🔒 Fixed (Cố định)</div>
+                <p class="text-slate-600">Giữ cứng px (Icon 24×24, ảnh, nút H=48).</p>
+              </div>
+              <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl space-y-1">
+                <div class="font-black text-amber-800">🤗 Hug contents (Ôm khít)</div>
+                <p class="text-amber-900">Ôm vừa con (Nhãn, Nút, Chiều cao thẻ <code>H=Hug</code>).</p>
+              </div>
+              <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1">
+                <div class="font-black text-emerald-800">↔️ Fill container (Lấp đầy)</div>
+                <p class="text-emerald-900">Giãn kín cha (Tên dài <code>W=Fill</code>, thẻ lưới chia đều).</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- 4. TƯ DUY HỆ THỐNG HÓA (DESIGN SYSTEM) -->
+        <!-- ============================================================ -->
+        <section id="tab-sec4" class="tab-section hidden space-y-4">
+          <h2 class="text-xl md:text-2xl font-black text-slate-900 border-b-2 border-purple-200 pb-2">
+            4. Tư Duy Hệ Thống Hóa (Design System)
+          </h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div onclick="openTopicModal('component-props')" class="p-4 bg-white border border-purple-200 hover:border-purple-500 rounded-2xl cursor-pointer transition space-y-2.5">
+              <div class="font-black text-purple-800 text-sm">❖ Component &amp; 4 Thuộc tính</div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                3 cấp <span class="en-term" data-vi="Thiết kế nguyên tử: từ nhỏ lên lớn">Atomic Design</span>: Atom (Nút) ➔ Molecule (Thẻ) ➔ Organism (Bảng). Sửa bản gốc ❖ 1 lần, mọi bản sao ◇ tự cập nhật.
+              </p>
+              <div class="p-2.5 bg-purple-50 rounded-xl text-[11px] space-y-1">
+                <div class="font-bold text-purple-900">Thứ tự chọn để tránh "nổ Variant":</div>
+                <div>1. <strong>Text</strong> (Chữ) ➔ 2. <strong>Boolean</strong> (Ẩn/hiện) ➔ 3. <strong>Swap</strong> (Đổi con) ➔ 4. <strong>Variant</strong> (Trạng thái).</div>
+              </div>
+            </div>
+
+            <div onclick="openTopicModal('variables')" class="p-4 bg-white border border-purple-200 hover:border-purple-500 rounded-2xl cursor-pointer transition space-y-2.5">
+              <div class="font-black text-purple-800 text-sm">🎛️ <span class="en-term" data-vi="Biến thiết kế lưu màu/khoảng cách dùng chung">Variables (Tokens)</span> 2 tầng</div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                Bỏ chọn mọi layer ➔ mở <strong>Local variables</strong>. Đổi 1 giá trị tại đây là toàn bộ file cập nhật theo:
+              </p>
+              <div class="space-y-1.5 text-[11px]">
+                <div class="p-2 bg-slate-50 border rounded-lg"><strong>Tầng 1 — <span class="en-term" data-vi="Giá trị gốc thô">Primitive</span>:</strong> Mã màu gốc (<code>brand-500</code>).</div>
+                <div class="p-2 bg-emerald-50 border border-emerald-200 rounded-lg"><strong>Tầng 2 — <span class="en-term" data-vi="Tên đặt theo vai trò">Semantic</span>:</strong> Gán lên giao diện (<code>color/primary</code>) cho Light/Dark Mode.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- 5. TƯ DUY TƯƠNG TÁC, CHỮ & KIỂM ĐỊNH -->
+        <!-- ============================================================ -->
+        <section id="tab-sec5" class="tab-section hidden space-y-4">
+          <h2 class="text-xl md:text-2xl font-black text-slate-900 border-b-2 border-blue-200 pb-2">
+            5. Tư Duy Tương Tác, Chữ AI &amp; Kiểm Định
+          </h2>
+
+          <div onclick="openTopicModal('prototype')" class="p-4 bg-white border border-stone-200 hover:border-blue-500 rounded-2xl cursor-pointer transition space-y-2.5 text-xs">
+            <div class="font-black text-slate-900 text-sm">▶️ Nối <span class="en-term" data-vi="Bản mẫu tương tác bấm chạy thử được">Prototype</span> (Open overlay &amp; Smart Animate)</div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px] text-slate-700">
+              <div class="p-2.5 bg-blue-50/60 rounded-xl border border-blue-200">
+                <strong>Trigger &amp; Tốc độ:</strong> Mobile dùng <strong>On click</strong> (150–350ms, vd <code>Smart animate 300ms</code>).
+              </div>
+              <div class="p-2.5 bg-blue-50/60 rounded-xl border border-blue-200">
+                <strong>Open overlay (Popup):</strong> Hộp thu tiền/cảnh báo <strong>tắt</strong> <em>Close when clicking outside</em>; hộp quy định phụ <strong>bật</strong>.
+              </div>
+              <div class="p-2.5 bg-blue-50/60 rounded-xl border border-blue-200">
+                <strong>Smart Animate:</strong> Trùng tên + cùng cấp cha + đặt <code>Opacity: 0%</code> (không ẩn con mắt).
+              </div>
+            </div>
+          </div>
+
+          <div onclick="openTopicModal('microcopy-ai')" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs cursor-pointer">
+            <div class="p-4 bg-white border border-stone-200 hover:border-blue-500 rounded-2xl space-y-2 transition">
+              <div class="font-black text-slate-900 text-sm">✍️ Kiểm duyệt chữ <span class="en-term" data-vi="Câu chữ ngắn gọn trên giao diện">Microcopy</span> AI</div>
+              <ul class="space-y-1 text-[11px] text-slate-700 list-disc pl-4">
+                <li><strong>Đúng số liệu:</strong> Tự tính lại ngày trễ, tiền phạt, tiền cọc.</li>
+                <li><strong>Giới hạn ký tự:</strong> Nút &le; 20 chữ; thông báo &le; 100–120 chữ.</li>
+                <li><strong>Thuần Việt, lịch sự:</strong> Không đổ lỗi, không trộn tiếng Anh.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 bg-white border border-stone-200 hover:border-blue-500 rounded-2xl space-y-2 transition">
+              <div class="font-black text-slate-900 text-sm">📊 Đo mắt <strong>AI Checker</strong> &amp; Bàn giao</div>
+              <div class="space-y-1 text-[11px] text-slate-700">
+                <div>• <span class="en-term" data-vi="Điểm tinh giản màn hình">Clarity Score</span>: &ge; 70% (Checkout &ge; 80%) · <span class="en-term" data-vi="% chú ý nút CTA">AOI CTA</span>: &ge; 18%.</div>
+                <div>• Tăng khoảng trắng (<code>24px</code>), bỏ chi tiết rối (<span class="en-term" data-vi="Rối rắm thị giác">Visual Clutter</span>).</div>
+                <div>• Tên Layer: <code>VaiTro/TenRieng</code>, Share quyền <strong>View</strong>.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- 6. 8 LỖI CẤM LÀM TAY -->
+        <!-- ============================================================ -->
+        <section id="tab-pitfalls" class="tab-section hidden space-y-4">
+          <h2 class="text-xl md:text-2xl font-black text-red-700 border-b-2 border-red-200 pb-2">
+            🚨 8 Lỗi "Làm Thủ Công Cho Giống" Bị Mất Điểm Thực Hành / Thi
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-800">
+            <div class="p-3 bg-white rounded-xl border border-red-200"><strong>1. Gõ số W cứng thay cho Fill:</strong> Thẻ trong lưới phải đặt <code>W = Fill container</code>, không tự tính nhẩm gõ px.</div>
+            <div class="p-3 bg-white rounded-xl border border-red-200"><strong>2. Chữ tràn / Bị cắt trong thẻ:</strong> Quên đặt <code>H = Hug contents</code> cho Card và <code>W = Fill</code> cho tên dài.</div>
+            <div class="p-3 bg-white rounded-xl border border-red-200"><strong>3. Tô màu tay thay cho Variable:</strong> Phải đổi mã màu trong <code>Local variables</code> để mọi nút tự đổi theo.</div>
+            <div class="p-3 bg-white rounded-xl border border-red-200"><strong>4. Detach Instance để sửa:</strong> Tách rời bản sao ◇ hoặc gõ đè thay vì chọn <code>Variant / Text property</code>.</div>
+            <div class="p-3 bg-white rounded-xl border border-red-200"><strong>5. Dùng While hovering trên Mobile:</strong> Mobile không có chuột, luôn phải chọn <code>On click</code>.</div>
+            <div class="p-3 bg-white rounded-xl border border-red-200"><strong>6. Bật "Close outside" cho hộp thu tiền:</strong> Hộp xác nhận quan trọng phải tắt đóng khi bấm ra ngoài.</div>
+            <div class="p-3 bg-white rounded-xl border border-red-200"><strong>7. Vẽ đè Popup lên màn nền:</strong> Phải tạo Frame riêng và gọi bằng <code>Open overlay</code>.</div>
+            <div class="p-3 bg-white rounded-xl border border-red-200"><strong>8. Chép nguyên văn chữ AI bịa:</strong> Quên soi lại số tiền/ngày trễ, vượt quá 100–120 ký tự hoặc lẫn tiếng Anh.</div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- 7. BẢNG PHÍM TẮT FIGMA -->
+        <!-- ============================================================ -->
+        <section id="tab-cheatsheet" class="tab-section hidden space-y-4">
+          <h2 class="text-xl md:text-2xl font-black text-slate-900 border-b-2 border-stone-300 pb-2">
+            ⌨️ Bảng Thao Tác &amp; Phím Tắt Figma Thường Dùng
+          </h2>
+          <div class="overflow-x-auto bg-white border border-stone-200 rounded-2xl shadow-sm">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-stone-100 border-b border-stone-200 text-slate-700">
+                  <th class="p-2.5 font-bold">Công dụng thao tác</th>
+                  <th class="p-2.5 font-bold">Windows</th>
+                  <th class="p-2.5 font-bold">macOS</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-100 text-[11px]">
+                <tr><td class="p-2.5 font-medium">Tạo Frame / Gõ chữ / Bật tắt lưới</td><td class="p-2.5 font-mono font-bold text-red-600">F / T / Shift + G</td><td class="p-2.5 font-mono">F / T / Shift + G</td></tr>
+                <tr><td class="p-2.5 font-medium">Bật Auto Layout cho khung hoặc nhóm layer</td><td class="p-2.5 font-mono font-bold text-red-600">Shift + A</td><td class="p-2.5 font-mono">Shift + A</td></tr>
+                <tr><td class="p-2.5 font-medium">Chọn nhanh layer nằm sâu bên trong khung lồng nhau</td><td class="p-2.5 font-mono font-bold">Ctrl + Click</td><td class="p-2.5 font-mono">Cmd + Click</td></tr>
+                <tr><td class="p-2.5 font-medium">Đổi tên nhanh / Đổi tên hàng loạt nhiều layer</td><td class="p-2.5 font-mono font-bold">Ctrl + R</td><td class="p-2.5 font-mono">Cmd + R</td></tr>
+                <tr><td class="p-2.5 font-medium">Gỡ bỏ Group bọc thừa mà không mất layer con</td><td class="p-2.5 font-mono font-bold">Ctrl + Shift + G</td><td class="p-2.5 font-mono">Cmd + Shift + G</td></tr>
+                <tr><td class="p-2.5 font-medium">Tạo Main Component (❖)</td><td class="p-2.5 font-mono font-bold">Ctrl + Alt + K</td><td class="p-2.5 font-mono">Cmd + Option + K</td></tr>
+                <tr><td class="p-2.5 font-medium">Mở bảng Variables (Biến thiết kế)</td><td class="p-2.5" colspan="2">Bỏ chọn mọi layer ➔ Bảng phải mục <strong>Local variables</strong></td></tr>
+                <tr><td class="p-2.5 font-medium">Thêm Variant / Đổi thuộc tính của Instance</td><td class="p-2.5" colspan="2">Chọn Component set ➔ nút <strong>+</strong> / Chọn Instance ➔ chỉnh ở bảng phải</td></tr>
+                <tr><td class="p-2.5 font-medium">Chạy xem thử Prototype (Present)</td><td class="p-2.5 font-mono font-bold text-blue-600">Ctrl + Alt + Enter</td><td class="p-2.5 font-mono">Cmd + Option + Enter</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- 8. TỪ ĐIỂN THUẬT NGỮ ANH - VIỆT -->
+        <!-- ============================================================ -->
+        <section id="tab-glossary" class="tab-section hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-rose-200 pb-2">
+            <h2 class="text-xl md:text-2xl font-black text-slate-900">🔤 Từ Điển Thuật Ngữ Anh–Việt</h2>
+            <input type="text" id="glossarySearch" placeholder="🔍 Tìm thuật ngữ..." class="px-3 py-1.5 bg-white border border-stone-300 rounded-xl text-xs w-56 outline-none focus:border-red-500 no-print" oninput="filterGlossary()">
+          </div>
+          <div id="glossaryGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL POPUP CHI TIẾT & HÌNH MINH HỌA ==================== -->
+  <div id="topicDetailModal" onclick="closeTopicModal()" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-3 md:p-6 no-print">
+    <div onclick="event.stopPropagation()" class="bg-[#fffefb] border-2 border-stone-300 rounded-3xl max-w-3xl w-full max-h-[88vh] overflow-y-auto p-5 md:p-7 shadow-2xl space-y-4">
+      <div class="flex justify-between items-start gap-4 border-b border-stone-200 pb-3">
+        <div>
+          <span id="modalTag" class="text-[11px] font-bold text-red-600 uppercase tracking-wider"></span>
+          <h3 id="modalTitle" class="text-lg md:text-xl font-black text-slate-900 mt-0.5"></h3>
+        </div>
+        <button onclick="closeTopicModal()" class="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-slate-700 font-bold rounded-xl text-xs shrink-0 transition">
+          ✕ Đóng (Esc)
+        </button>
+      </div>
+
+      <p id="modalExplain" class="text-xs md:text-sm text-slate-700 leading-relaxed"></p>
+
+      <div id="modalVisual" class="p-3 bg-stone-50 border border-stone-200 rounded-2xl"></div>
+
+      <div id="modalTip" class="sticky-note p-3.5 rounded-xl text-xs text-slate-800 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    const TAB_IDS = ['map', 'sec1', 'sec2', 'sec3', 'sec4', 'sec5', 'pitfalls', 'cheatsheet', 'glossary'];
+
+    function selectTab(id) {
+      TAB_IDS.forEach(t => {
+        const sec = document.getElementById('tab-' + t);
+        const btn = document.getElementById('nav-' + t);
+        if (sec) sec.classList.toggle('hidden', t !== id);
+        if (btn) btn.classList.toggle('nav-btn-active', t === id);
+      });
+    }
+
+    const GLOSSARY = [
+      { en: "UI (User Interface)", vi: "Giao diện người dùng", desc: "Phần bề ngoài nhìn thấy & chạm vào: màu sắc, nút bấm, font chữ, hình ảnh." },
+      { en: "UX (User Experience)", vi: "Trải nghiệm người dùng", desc: "Cảm giác dễ dùng hay khó chịu khi đi hết quy trình (tốc độ, ít bước, rõ ràng)." },
+      { en: "User Flow", vi: "Luồng thao tác người dùng", desc: "Sơ đồ hình khối (Oval, Chữ nhật, Thoi) mô tả các bước khách hàng đi qua." },
+      { en: "Wireframe Low-fi", vi: "Bản phác thảo khung xương thô", desc: "Bản vẽ nháp đen trắng dùng chốt bố cục và nội dung trước khi tô màu." },
+      { en: "Usability Heuristics", vi: "10 quy tắc đánh giá tính dễ dùng", desc: "Bộ 10 tiêu chí của Jakob Nielsen dùng soi lỗi trải nghiệm (trạng thái, phòng lỗi...)." },
+      { en: "Dead-end", vi: "Nhánh cụt", desc: "Màn hình báo lỗi nhưng không có nút quay lại hay gợi ý bước tiếp theo." },
+      { en: "CTA (Call To Action)", vi: "Nút kêu gọi hành động chính", desc: "Nút bấm quan trọng nhất trên màn hình (Đặt hàng, Thanh toán, Thu tiền)." },
+      { en: "Microcopy", vi: "Câu chữ ngắn trên giao diện", desc: "Chữ trên nút bấm, nhãn thông báo lỗi, lời nhắc ngắn gọn dễ hiểu." },
+      { en: "WCAG Contrast Ratio", vi: "Tỷ lệ tương phản chuẩn WCAG", desc: "Độ chênh sáng giữa chữ và nền (Chữ thường >= 4,5:1; Chữ lớn & UI >= 3,0:1)." },
+      { en: "Dark Mode", vi: "Chế độ giao diện nền tối", desc: "Giao diện nền tối ban đêm — phải đo lại tương phản màu chữ cho từng cặp." },
+      { en: "Typography", vi: "Nghệ thuật trình bày chữ", desc: "Cách chọn họ font, cỡ chữ, độ đậm và khoảng cách dòng để đọc nhanh & đúng." },
+      { en: "Line-height", vi: "Khoảng cách giữa các dòng", desc: "Đặt 1,4–1,6× cho chữ <=16px (để dấu tiếng Việt không dính) và 1,2–1,35× cho tiêu đề." },
+      { en: "Sans-serif vs Monospace", vi: "Chữ không chân vs Chữ đơn cách", desc: "Sans-serif cho văn bản thường; Monospace cho mã thiết bị/biển số (phân biệt 0 và O)." },
+      { en: "Grid System & 8pt Grid", vi: "Lưới cột & Khoảng cách bội số 8", desc: "Mobile 4 cột, Desktop 12 cột; mọi khoảng cách (Gap/Padding) chọn 8, 16, 24, 32, 48px." },
+      { en: "F-Pattern & Z-Pattern", vi: "Hướng quét mắt chữ F & chữ Z", desc: "Chữ F dùng cho danh sách nhiều hàng; chữ Z dùng cho màn hình xác nhận chốt đơn." },
+      { en: "Frame vs Group", vi: "Khung chứa chuẩn vs Nhóm gom tạm", desc: "Frame có nền/Auto Layout/Clip content riêng; Group chỉ gom tạm layer để di chuyển." },
+      { en: "Clip content", vi: "Cắt nội dung tràn khung", desc: "Giấu đi phần nội dung thò ra ngoài mép Frame (vd cắt gọn danh sách cuộn)." },
+      { en: "Constraints", vi: "Ràng buộc neo vị trí", desc: "Giữ khối bám cạnh Trái, Phải, Dưới hoặc giãn 2 bên khi màn hình đổi cỡ." },
+      { en: "Auto Layout (Shift+A)", vi: "Bố cục tự động co giãn", desc: "Tự xếp hàng/cột theo Direction, Gap, Padding và co giãn khi thêm/bớt nội dung." },
+      { en: "Fixed / Hug / Fill", vi: "3 chế độ co giãn kích thước", desc: "Fixed: giữ nguyên px; Hug: ôm vừa nội dung; Fill: giãn kín chỗ trống khung cha." },
+      { en: "Wrap", vi: "Tự xuống dòng thành lưới", desc: "Thẻ hết chỗ theo chiều ngang tự động nhảy xuống hàng dưới." },
+      { en: "Responsive", vi: "Thiết kế thích ứng đa màn hình", desc: "Giao diện tự co giãn đẹp trên nhiều kích thước màn hình khác nhau." },
+      { en: "Naming Convention", vi: "Quy ước đặt tên Layer chuẩn", desc: "Đặt tên theo vai trò dạng VaiTro/TenRieng (không dấu), dùng Ctrl+R đổi hàng loạt." },
+      { en: "Atomic Design", vi: "Thiết kế nguyên tử (nhỏ lên lớn)", desc: "Atom (Nút/Huy hiệu) ➔ Molecule (Thẻ) ➔ Organism (Bảng/Vùng chức năng)." },
+      { en: "Main Component & Instance", vi: "Bản gốc (❖) & Bản sao (◇)", desc: "Sửa bản gốc 1 lần mọi bản sao tự đổi theo; tuyệt đối không bấm Detach." },
+      { en: "Detach Instance", vi: "Tách rời bản sao khỏi bản gốc", desc: "Cắt đứt liên kết Component khiến bản sao không nhận cập nhật hàng loạt nữa." },
+      { en: "Component Properties", vi: "Thuộc tính cấu hình Component", desc: "Text (sửa chữ), Boolean (ẩn/hiện), Instance Swap (đổi con), Variant (đổi trạng thái)." },
+      { en: "Variables (Design Tokens)", vi: "Biến thiết kế (Mã định danh)", desc: "Tầng Primitive (mã gốc) ➔ Semantic (vai trò) để đổi màu & Dark Mode hàng loạt." },
+      { en: "Prototype (Present)", vi: "Bản mẫu tương tác bấm chạy thử", desc: "Nối các màn bằng Trigger (On click) + Action + Animation (150–350ms)." },
+      { en: "Navigate to vs Open overlay", vi: "Chuyển trang vs Mở hộp đè lên", desc: "Navigate đổi sang màn mới; Open overlay hiện Popup đè lên nền cũ không cần vẽ lại nền." },
+      { en: "Smart Animate", vi: "Chuyển động nội suy mượt mà", desc: "Tạo hiệu ứng mượt giữa 2 màn (layer phải trùng tên, cùng cấp cha, dùng Opacity 0%)." },
+      { en: "Close when clicking outside", vi: "Đóng hộp thoại khi bấm ra ngoài", desc: "Bật cho popup tham khảo (Quy định); Tắt cho hộp xác nhận quan trọng (Thu tiền)." },
+      { en: "Flow Starting Point", vi: "Điểm bắt đầu luồng Prototype", desc: "Cờ đánh dấu màn hình đầu tiên của một kịch bản chạy thử." },
+      { en: "Heatmap & Focus Map", vi: "Bản đồ nhiệt & Vùng nhìn 3–5s đầu", desc: "Dự đoán của AI Checker xem người dùng bị hút mắt vào đâu trước tiên." },
+      { en: "Clarity Score & AOI", vi: "Điểm tinh giản & Vùng quan tâm", desc: "Clarity đo độ gọn màn hình (>=70% / Checkout >=80%); AOI đo % nhìn nút CTA (>=18%)." },
+      { en: "Visual Clutter & Whitespace", vi: "Rối rắm thị giác & Khoảng trắng", desc: "Giảm chi tiết thừa (Clutter) và chừa khoảng trống rộng (Whitespace) để nút nổi bật." }
+    ];
+
+    function filterGlossary() {
+      const q = document.getElementById("glossarySearch").value.toLowerCase().trim();
+      const grid = document.getElementById("glossaryGrid");
+      const filtered = GLOSSARY.filter(item =>
+        item.en.toLowerCase().includes(q) ||
+        item.vi.toLowerCase().includes(q) ||
+        item.desc.toLowerCase().includes(q)
+      );
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="p-2.5 bg-white border border-stone-200 rounded-xl space-y-0.5 shadow-sm">
+          <div class="font-black text-red-700">${item.en} ➔ <span class="text-slate-900">${item.vi}</span></div>
+          <div class="text-[11px] text-slate-600 leading-snug">${item.desc}</div>
+        </div>
+      `).join("");
+    }
+
+    const TOPIC_DETAILS = {
+      "ui-ux": {
+        tag: "Trụ cột 1 · Nền tảng sản phẩm",
+        title: "Phân Biệt UI (Giao Diện) & UX (Trải Nghiệm) Qua Ví Dụ Thực Tế",
+        explain: "UI là toàn bộ những gì bạn <strong>nhìn thấy và chạm vào</strong> (màu sắc, bo góc, ảnh, cỡ chữ). UX là <strong>kết quả và cảm giác</strong> bạn có được sau khi làm xong một việc (nhanh hay chậm, dễ hay bực mình). Giao diện đẹp (UI) không cứu được quy trình tệ (UX)!",
+        visual: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-3.5 bg-red-50 border-2 border-red-300 rounded-xl space-y-2">
+              <div class="font-black text-red-700 text-xs uppercase">🎨 Lớp UI (Nhìn &amp; Chạm)</div>
+              <div class="p-3 bg-white rounded-lg border flex items-center justify-between">
+                <button class="px-4 py-1.5 bg-orange-600 text-white font-bold rounded-full text-xs shadow">Đặt đơn</button>
+                <div class="flex gap-1.5"><span class="w-4 h-4 rounded-full bg-orange-600"></span><span class="w-4 h-4 rounded-full bg-slate-800"></span></div>
+                <span class="font-serif font-black text-base">Aa</span>
+              </div>
+              <div class="text-[11px] text-slate-600">Nút màu cam #EA580C, bo tròn viên thuốc, ảnh món ăn bo góc 12px.</div>
+            </div>
+            <div class="p-3.5 bg-emerald-50 border-2 border-emerald-400 rounded-xl space-y-2">
+              <div class="font-black text-emerald-800 text-xs uppercase">⚡ Lớp UX (Quy trình &amp; Kết quả)</div>
+              <div class="p-3 bg-white rounded-lg border space-y-1.5 text-[11px]">
+                <div class="text-slate-400 line-through">4 bước: Tỉnh ➔ Quận ➔ Phường ➔ Số nhà</div>
+                <div class="p-1.5 bg-emerald-100 text-emerald-900 font-bold rounded">✅ 2 bước: Chọn địa chỉ đã lưu ➔ Xác nhận</div>
+              </div>
+              <div class="text-[11px] text-slate-600">Tự động giảm 15k ship khi đơn &ge; 100k; tách rõ phụ phí giờ cao điểm.</div>
+            </div>
+          </div>`,
+        tip: "Mẹo phân biệt nhanh: Cái gì thay đổi <strong>màu sắc / bo góc / cỡ chữ</strong> là UI; cái gì thay đổi <strong>số bước / logic tự động / báo lỗi đúng lúc</strong> là UX."
+      },
+      "flow-wireframe": {
+        tag: "Trụ cột 1 · Vẽ luồng & Phác thảo",
+        title: "Sơ Đồ User Flow (Hình Khối Chuẩn) & Wireframe Low-fi",
+        explain: "<strong>User Flow</strong> là bản đồ đường đi giúp không bỏ sót trường hợp lỗi. <strong>Wireframe Low-fi</strong> là bản vẽ nháp đen trắng để chốt vị trí các khối trước khi mất công tô màu hay tìm ảnh.",
+        visual: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+            <div class="p-3 bg-slate-50 border rounded-xl text-center space-y-2">
+              <div class="font-bold text-xs text-slate-700">Ví dụ Sơ đồ User Flow Nhận Trả Thiết Bị:</div>
+              <svg width="100%" height="145" viewBox="0 0 320 145" class="mx-auto">
+                <rect x="10" y="10" width="90" height="28" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+                <text x="55" y="28" text-anchor="middle" font-size="9" font-weight="bold" fill="#065f46">Nhận trả máy</text>
+                <line x1="100" y1="24" x2="128" y2="24" stroke="#64748b" stroke-width="1.5"/>
+                <polygon points="175,4 222,24 175,44 128,24" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+                <text x="175" y="27" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#78350f">Trả trễ hẹn?</text>
+                <text x="232" y="20" font-size="8" font-weight="bold" fill="#dc2626">Có</text>
+                <line x1="222" y1="24" x2="248" y2="24" stroke="#dc2626" stroke-width="1.5"/>
+                <rect x="248" y="10" width="66" height="28" rx="5" fill="#fee2e2" stroke="#dc2626"/>
+                <text x="281" y="27" text-anchor="middle" font-size="8" font-weight="bold" fill="#991b1b">Cộng phí trễ</text>
+                <text x="182" y="60" font-size="8" font-weight="bold" fill="#059669">Không</text>
+                <line x1="175" y1="44" x2="175" y2="68" stroke="#059669" stroke-width="1.5"/>
+                <polygon points="175,68 225,90 175,112 125,90" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+                <text x="175" y="93" text-anchor="middle" font-size="8" font-weight="bold" fill="#78350f">Tổng &gt; Cọc?</text>
+                <line x1="175" y1="112" x2="175" y2="122" stroke="#059669" stroke-width="1.5"/>
+                <rect x="115" y="122" width="120" height="20" rx="10" fill="#d1fae5" stroke="#059669"/>
+                <text x="175" y="135" text-anchor="middle" font-size="8" font-weight="bold" fill="#065f46">Thu thêm / Hoàn cọc</text>
+              </svg>
+            </div>
+            <div class="p-3 bg-white border-2 border-slate-400 rounded-xl space-y-2 text-[11px]">
+              <div class="font-bold text-slate-800 text-center">Mẫu Wireframe Low-fi (Đen Trắng)</div>
+              <div class="h-14 border-2 border-slate-400 bg-slate-100 rounded flex items-center justify-center">
+                <span class="text-slate-400 font-mono text-xs">[ ✕ Ảnh Sony A7 IV ]</span>
+              </div>
+              <div class="font-bold text-slate-900">Máy ảnh Sony A7 IV — 350.000đ/ngày</div>
+              <div class="py-1.5 bg-slate-800 text-white text-center font-bold rounded">Nhận trả (Thu 350.000đ)</div>
+            </div>
+          </div>`,
+        tip: "Khi đọc hình thoi rẽ nhánh: luôn kiểm tra hướng mũi tên đi xuống (Down) và sang phải (Right) để điền đúng nhãn 'Có' hay 'Không'!"
+      },
+      "heuristics": {
+        tag: "Trụ cột 1 · 10 Nguyên tắc Jakob Nielsen",
+        title: "Minh Họa Những Nguyên Tắc Heuristics Hay Thi & Dùng Nhất",
+        explain: "10 Heuristics giúp phát hiện giao diện có làm người dùng hoang mang hay mắc bẫy không. Đặc biệt chú ý bộ 3 bảo vệ luồng <strong>#5 (Chặn trước) ➔ #1 (Minh bạch) ➔ #9 (Hướng dẫn sửa)</strong>.",
+        visual: `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px]">
+            <div class="p-3 bg-red-50 border border-red-200 rounded-xl space-y-1.5">
+              <div class="font-black text-red-700">#5 Phòng ngừa lỗi</div>
+              <div class="p-2 bg-white rounded border text-center">
+                <div class="font-bold text-slate-800">Khách KH-0522</div>
+                <span class="inline-block mt-1 px-2 py-0.5 bg-red-100 text-red-700 font-bold rounded">Quá hạn · Khóa thuê</span>
+              </div>
+              <p class="text-slate-600">Khóa nút trước khi cho thuê tiếp để tránh phát sinh đơn lỗi!</p>
+            </div>
+            <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl space-y-1.5">
+              <div class="font-black text-amber-800">#1 Trạng thái rõ ràng</div>
+              <div class="p-2 bg-white rounded border space-y-0.5 font-mono text-[10px]">
+                <div class="flex justify-between"><span>Tiền thuê (3 ngày):</span><span>1.050k</span></div>
+                <div class="flex justify-between text-red-600 font-bold"><span>Trễ 2 ngày:</span><span>+300k</span></div>
+                <div class="flex justify-between text-emerald-700"><span>Đã cọc:</span><span>-1.000k</span></div>
+              </div>
+              <p class="text-slate-600">Tách từng dòng phí &amp; gắn huy hiệu trạng thái rõ ràng.</p>
+            </div>
+            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+              <div class="font-black text-emerald-800">#9 Báo lỗi có lối thoát</div>
+              <div class="p-2 bg-white rounded border text-[10px] text-slate-700">
+                "Tài khoản đang tạm khóa do chưa trả Đèn LED CR-108. Vui lòng hoàn trả thiết bị để mở khóa."
+              </div>
+              <p class="text-slate-600">Vừa báo lý do, vừa chỉ cách giải quyết bằng tiếng Việt lịch sự.</p>
+            </div>
+          </div>`,
+        tip: "Trong bài thi/thực hành: khi đề hỏi tìm Heuristic #1 và #5, hãy chỉ rõ tên Layer (vd Badge/Status, Summary/RentalFee là #1; nút bị khóa Disabled/Locked là #5) và tên màn hình chứa nó!"
+      },
+      "color-wcag": {
+        tag: "Trụ cột 2 · Màu sắc & Tương phản WCAG",
+        title: "Quy Tắc 60-30-10 & Cách Sửa Cặp Màu Trượt Tương Phản WCAG",
+        explain: "Không chọn màu theo sở thích. Mọi cặp chữ–nền đều phải đạt chuẩn <strong>WCAG AA</strong>: chữ thường từ <strong>4,5:1</strong> trở lên, chữ lớn (&ge;18pt hoặc &ge;14pt đậm) &amp; thành phần giao diện từ <strong>3,0:1</strong> trở lên.",
+        visual: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-3.5 bg-red-50 border border-red-200 rounded-xl space-y-2">
+              <div class="font-bold text-red-700">❌ Cặp màu hay bị TRƯỢT WCAG:</div>
+              <div class="p-2.5 bg-[#0D9488] text-white font-bold text-center rounded-lg">Nút nền #0D9488 chữ trắng (Thiếu tương phản)</div>
+              <div class="p-2.5 bg-[#24242C] text-[#D32F2F] font-bold text-center rounded-lg">Nền tối #24242C chữ đỏ #D32F2F (3,09:1 ❌)</div>
+            </div>
+            <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2">
+              <div class="font-bold text-emerald-800">✅ Cách sửa chuẩn để ĐẠT AA (&ge; 4,5:1):</div>
+              <div class="p-2.5 bg-[#0F766E] text-white font-bold text-center rounded-lg">Đậm nền nút sang #0F766E (Đạt ✅)</div>
+              <div class="p-2.5 bg-[#24242C] text-[#FF6659] font-bold text-center rounded-lg">Sáng chữ đỏ lên #FF6659 trên nền tối (5,35:1 ✅)</div>
+            </div>
+          </div>`,
+        tip: "Khi chuyển sang Dark Mode hoặc đổi màu trong Variables, luôn kiểm tra lại độ tương phản bằng WebAIM Contrast Checker!"
+      },
+      "typography": {
+        tag: "Trụ cột 2 · Nghệ thuật trình bày chữ",
+        title: "Thang 5 Tầng Chữ, Line-Height Tiếng Việt & Font Monospace",
+        explain: "Chữ không chỉ để đọc mà để phân biệt cái gì quan trọng nhất. Số tiền cần thu phải to và đậm nhất, các dòng chữ tiếng Việt phải có khoảng cách dòng đủ rộng để không bị dính dấu thanh.",
+        visual: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-3.5 bg-white border rounded-xl space-y-2">
+              <div class="font-bold text-slate-800">Thang phân cấp 5 tầng &amp; Line-height:</div>
+              <div class="p-2 bg-red-50 rounded flex justify-between items-baseline">
+                <span class="text-xl font-black text-slate-900">350.000đ</span>
+                <span class="font-mono text-[10px] text-red-600">H1 · 24–32px Bold (1,2–1,35×)</span>
+              </div>
+              <div class="p-2 bg-slate-50 rounded flex justify-between items-baseline">
+                <span class="text-sm font-semibold text-slate-800">Cần thu thêm (Chi tiết)</span>
+                <span class="font-mono text-[10px] text-slate-500">Body · 14–16px (1,4–1,6×)</span>
+              </div>
+              <div class="p-2 bg-slate-50 rounded flex justify-between items-baseline">
+                <span class="text-[11px] text-slate-500">Đã trừ tiền cọc 1.000.000đ</span>
+                <span class="font-mono text-[10px] text-slate-500">Caption · 12px / LH 18</span>
+              </div>
+            </div>
+            <div class="p-3.5 bg-white border rounded-xl space-y-2">
+              <div class="font-bold text-slate-800">Chống dính dấu &amp; Font Monospace:</div>
+              <div class="p-2 bg-red-50 rounded text-[11px] leading-none text-red-800">
+                ❌ Line-height 1.0: Dấu huyền, sắc, hỏi, ngã dính sát vào chữ bên dưới!
+              </div>
+              <div class="p-2 bg-emerald-50 rounded text-[11px] leading-relaxed text-emerald-900">
+                ✅ Line-height 1.5: Khoảng thở rộng rãi, đọc mượt cả đoạn dài.
+              </div>
+              <div class="p-2 bg-slate-900 text-emerald-300 font-mono rounded text-xs flex justify-between">
+                <span>CR-101 · 51F-088.10</span><span class="text-slate-400">Tách 0 vs O</span>
+              </div>
+            </div>
+          </div>`,
+        tip: "Tối đa chỉ dùng 2 họ font chính (Sans-serif) + 1 font Monospace cho mã thiết bị, biển số xe, mã đơn hàng!"
+      },
+      "grid-scan": {
+        tag: "Trụ cột 2 · Hệ thống lưới & Dẫn mắt",
+        title: "Lưới Cột (4-8-12), Quy Tắc 8pt Grid & Mô Hình Quét Mắt F / Z",
+        explain: "Mọi khoảng cách (Padding trong thẻ, Gap giữa các phần tử, chiều cao nút) đều lấy từ <strong>bội số của 8</strong> (<code>8, 16, 24, 32, 48px</code>) giúp giao diện luôn thẳng hàng và đều nhịp.",
+        visual: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs items-center">
+            <div class="p-3 bg-slate-50 border rounded-xl space-y-2">
+              <div class="font-bold text-slate-800 text-center">Lưới 4 cột Mobile (375px · Margin 16 · Gutter 16)</div>
+              <div class="h-24 grid grid-cols-4 gap-2 px-2 bg-white border rounded-lg">
+                <div class="bg-red-500/15 border-x border-red-300 flex items-center justify-center font-mono text-[9px] text-red-700">Cột 1</div>
+                <div class="bg-red-500/15 border-x border-red-300 flex items-center justify-center font-mono text-[9px] text-red-700">Cột 2</div>
+                <div class="bg-red-500/15 border-x border-red-300 flex items-center justify-center font-mono text-[9px] text-red-700">Cột 3</div>
+                <div class="bg-red-500/15 border-x border-red-300 flex items-center justify-center font-mono text-[9px] text-red-700">Cột 4</div>
+              </div>
+            </div>
+            <div class="p-3 bg-white border rounded-xl space-y-2 text-[11px]">
+              <div class="font-bold text-slate-800">Mô hình quét mắt:</div>
+              <div class="p-2 bg-sky-50 rounded border border-sky-200"><strong>F-Pattern:</strong> Dùng cho danh sách nhiều hàng lặp lại (bảng giá xe, danh sách thiết bị).</div>
+              <div class="p-2 bg-red-50 rounded border border-red-200"><strong>Z-Pattern:</strong> Dùng cho màn hình xác nhận chốt đơn (Tổng tiền góc dưới trái ➔ Nút Thanh toán góc dưới phải).</div>
+            </div>
+          </div>`,
+        tip: "Nếu nút hoặc số tiền to mà vẫn bị chìm, thứ đang thiếu thường là <strong>Khoảng trắng (Whitespace)</strong> xung quanh nó!"
+      },
+      "frame-constraints": {
+        tag: "Trụ cột 3 · Bố cục khung lớn trên Figma",
+        title: "Frame vs Group & Cách Dùng Constraints Kéo Rộng Màn Hình",
+        explain: "<strong>Frame</strong> là khung độc lập có kích thước &amp; thuộc tính riêng. <strong>Constraints</strong> quy định khối bên trong bám vào mép nào của Frame cha khi bạn kéo rộng màn hình từ <code>1024px</code> lên <code>1280px</code>.",
+        visual: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-3 bg-red-50 border border-red-200 rounded-xl space-y-1.5">
+              <div class="font-bold text-red-700">❌ Quên đổi Constraints (Để mặc định Left):</div>
+              <div class="h-24 bg-slate-200 border border-red-400 rounded flex overflow-hidden text-[9px]">
+                <div class="w-3/4 bg-white p-2 border-r flex justify-between">
+                  <span>Danh mục</span><span class="bg-slate-100 px-1">Hóa đơn</span>
+                </div>
+                <div class="w-1/4 bg-red-200 flex items-center justify-center font-bold text-red-800">Trống 256px!</div>
+              </div>
+            </div>
+            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+              <div class="font-bold text-emerald-800">✅ Đặt Right + Left &amp; Right + Bottom:</div>
+              <div class="h-24 bg-white border border-emerald-500 rounded flex flex-col overflow-hidden text-[9px]">
+                <div class="bg-slate-800 text-white px-2 py-0.5 font-bold">Navbar (Left &amp; Right)</div>
+                <div class="flex-1 flex">
+                  <div class="flex-1 p-2">Danh mục (Left &amp; Right)</div>
+                  <div class="w-1/3 bg-slate-100 p-1.5 border-l flex flex-col justify-between">
+                    <span>Hóa đơn (Right)</span>
+                    <span class="bg-emerald-600 text-white text-center rounded py-0.5">Nút (Bottom)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>`,
+        tip: "Lưu ý: Phần tử nằm bên trong khung Auto Layout do Auto Layout sắp xếp, không chỉnh bằng Constraints!"
+      },
+      "autolayout": {
+        tag: "Trụ cột 3 · Vũ khí Auto Layout (Shift + A)",
+        title: "Cách Sửa Thẻ Bị Cắt Chữ & Chia Đều Lưới Bằng Fixed / Hug / Fill",
+        explain: "Đây là phần hay bị lỗi nhất khi làm bài tập Figma! Hãy nhớ quy tắc 3 câu hỏi: <em>Cố định thì chọn Fixed · Ôm theo chữ thì chọn Hug · Giãn kín chỗ trống thì chọn Fill</em>.",
+        visual: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-3 bg-red-50 border border-red-200 rounded-xl space-y-2">
+              <div class="font-bold text-red-700">❌ Lỗi Fixed cứng chiều cao &amp; chiều rộng:</div>
+              <div class="w-44 h-16 bg-white border border-red-400 rounded-lg p-2 overflow-hidden text-[10px]">
+                <div class="font-bold whitespace-nowrap">Ống kính Canon RF 24-70mm f/2.8L...</div>
+                <div class="text-slate-400 mt-3">(Giá &amp; nút bấm bị cắt mất tiêu!)</div>
+              </div>
+            </div>
+            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2">
+              <div class="font-bold text-emerald-800">✅ Card H = Hug · Tên W = Fill · Grid con W = Fill:</div>
+              <div class="w-48 bg-white border-2 border-emerald-500 rounded-lg p-2.5 space-y-1.5 text-[10px]">
+                <div class="font-bold leading-snug">Ống kính Canon RF 24-70mm f/2.8L IS USM</div>
+                <div class="text-teal-700 font-black">250.000đ/ngày</div>
+                <span class="inline-block px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-[9px]">Sẵn sàng</span>
+              </div>
+            </div>
+          </div>`,
+        tip: "Trong lưới 4 cột (Grid/Devices), đặt cả 4 thẻ là <code>W = Fill container</code> để 4 thẻ tự chia đều nhau, không bao giờ gõ tay W=200px!"
+      },
+      "component-props": {
+        tag: "Trụ cột 4 · Component & Properties",
+        title: "Tái Sử Dụng 1 Component Gốc Thay Vì Vẽ Lại Hay Detach",
+        explain: "Thay vì vẽ 12 hoặc 96 biến thể nút khác nhau, ta chỉ dùng <strong>Variant</strong> cho trạng thái thực sự đổi màu/kiểu dáng (như <code>Default / Disabled / Overdue / Locked</code>), còn đổi chữ dùng <strong>Text property</strong>, ẩn/hiện dùng <strong>Boolean</strong>.",
+        visual: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl space-y-2">
+              <div class="font-bold text-purple-800">❖ Main Component: Badge/Device</div>
+              <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+                <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded">Status=Available (Sẵn sàng)</span>
+                <span class="px-2 py-0.5 bg-sky-100 text-sky-800 rounded">Status=Rented (Đang thuê)</span>
+                <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded">Status=Maintenance (Bảo trì)</span>
+                <span class="px-2 py-0.5 bg-[#FEE2E2] text-[#991B1B] rounded border border-red-300">Status=Overdue (Quá hạn)</span>
+              </div>
+            </div>
+            <div class="p-3 bg-white border rounded-xl space-y-1.5 text-[11px]">
+              <div class="font-bold text-slate-900">Cách thao tác trên Instance (◇):</div>
+              <div>• Muốn đổi trạng thái: Chọn ◇ ➔ Bảng phải đổi mục <strong>Status</strong>.</div>
+              <div>• Muốn đổi chữ nút Thu tiền: Chọn nút ➔ Sửa ô thuộc tính <strong>Label</strong>.</div>
+              <div class="text-red-600 font-bold">• Tuyệt đối không Detach Instance!</div>
+            </div>
+          </div>`,
+        tip: "Mẹo kiểm tra: Nhìn bảng Layers, Instance luôn có biểu tượng 1 hình thoi rỗng (◇) và chữ màu tím. Nếu chữ màu đen biểu tượng # là đã bị Detach!"
+      },
+      "variables": {
+        tag: "Trụ cột 4 · Biến thiết kế (Design Tokens)",
+        title: "Cơ Chế Variables 2 Tầng: Primitive ➔ Semantic ➔ Giao Diện",
+        explain: "Khi cần đổi màu thương hiệu từ <code>#0D9488</code> sang <code>#0F766E</code> hay bật chế độ tối Dark Mode trên 80 màn hình, bạn chỉ sửa đúng 1 ô trong bảng <strong>Local variables</strong> (bỏ chọn mọi layer rồi nhìn bảng phải).",
+        visual: `
+          <div class="p-3.5 bg-slate-50 border rounded-xl overflow-x-auto">
+            <svg width="100%" height="95" viewBox="0 0 560 95" class="mx-auto">
+              <rect x="5" y="8" width="145" height="32" rx="8" fill="#e0f2fe" stroke="#0284c7"/>
+              <text x="77" y="28" text-anchor="middle" font-size="10" font-weight="bold" fill="#0369a1">brand-500 (#0F766E)</text>
+              <rect x="5" y="54" width="145" height="32" rx="8" fill="#1e293b" stroke="#475569"/>
+              <text x="77" y="74" text-anchor="middle" font-size="10" font-weight="bold" fill="#5eead4">brand-400 (Dark Mode)</text>
+              <line x1="150" y1="24" x2="205" y2="45" stroke="#64748b" stroke-width="1.5"/>
+              <line x1="150" y1="70" x2="205" y2="49" stroke="#64748b" stroke-width="1.5"/>
+              <rect x="205" y="26" width="160" height="42" rx="10" fill="#faf5ff" stroke="#9333ea" stroke-width="1.5"/>
+              <text x="285" y="45" text-anchor="middle" font-size="10" font-weight="bold" fill="#7e22ce">Semantic: color/primary</text>
+              <text x="285" y="59" text-anchor="middle" font-size="8.5" fill="#6b21a8">(Gán lên mọi nút bấm)</text>
+              <line x1="365" y1="47" x2="405" y2="47" stroke="#64748b" stroke-width="1.5"/>
+              <rect x="405" y="15" width="150" height="64" rx="10" fill="#0F766E"/>
+              <text x="480" y="44" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">Tất cả nút Primary</text>
+              <text x="480" y="60" text-anchor="middle" font-size="9" fill="#ccfbf1">Tự đổi màu đồng loạt!</text>
+            </svg>
+          </div>`,
+        tip: "Tuyệt đối không bấm chọn từng nút rồi gõ mã Hex vào ô Fill! Phải sửa trong bảng Local variables để tất cả Instance tự cập nhật."
+      },
+      "prototype": {
+        tag: "Trụ cột 5 · Nối dây tương tác",
+        title: "Open Overlay vs Navigate To & Điều Kiện Chạy Smart Animate",
+        explain: "Nối Prototype ở tab Prototype góc phải. Nhớ rõ: Chuyển hẳn sang trang khác dùng <strong>Navigate to</strong>; mở hộp thoại/cảnh báo đè lên trang cũ dùng <strong>Open overlay</strong> (vị trí Centered, tích Add background).",
+        visual: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-3 bg-white border rounded-xl space-y-2">
+              <div class="font-bold text-slate-900">Quy tắc đóng hộp thoại (Close outside):</div>
+              <div class="p-2 bg-red-50 border border-red-200 rounded text-[11px]">
+                🔒 <strong>Hộp xác nhận thu tiền / Cảnh báo quá hạn:</strong><br>
+                <span class="text-red-700 font-bold">TẮT</span> <em>Close when clicking outside</em> để tránh bấm nhầm ra ngoài làm mất thông báo!
+              </div>
+              <div class="p-2 bg-emerald-50 border border-emerald-200 rounded text-[11px]">
+                🔓 <strong>Hộp xem Quy định thuê (Tham khảo):</strong><br>
+                <span class="text-emerald-800 font-bold">BẬT</span> <em>Close when clicking outside</em> cho đóng nhanh tiện lợi.
+              </div>
+            </div>
+            <div class="p-3 bg-slate-900 text-slate-200 rounded-xl font-mono text-[10.5px] space-y-1.5">
+              <div class="text-amber-300 font-bold">3 Điều kiện để Smart Animate (300ms) chạy mượt:</div>
+              <div>1. Layer ở 2 màn hình phải <strong>TRÙNG TÊN</strong> (vd Badge/Bonus).</div>
+              <div>2. Phải nằm <strong>CÙNG CẤP CHA</strong> (gỡ Group bọc thừa nếu có).</div>
+              <div>3. Muốn hiện dần thì đặt <strong>Opacity: 0%</strong> (không bấm ẩn con mắt!).</div>
+            </div>
+          </div>`,
+        tip: "Nhấn <code>Ctrl + Alt + Enter</code> (Win) hoặc <code>Cmd + Option + Enter</code> (Mac) để mở màn hình Present kiểm thử toàn bộ luồng từ Flow Starting Point!"
+      },
+      "microcopy-ai": {
+        tag: "Trụ cột 5 · Câu chữ AI & Kiểm định AI Checker",
+        title: "Sửa Lỗi Câu Chữ Do AI Viết & Đọc Bản Đồ Nhiệt AI Checker",
+        explain: "AI rất hay mắc 4 lỗi: <strong>Tính sai số tiền/ngày trễ</strong>, <strong>Viết quá dài</strong>, <strong>Giọng đổ lỗi</strong> và <strong>Trộn tiếng Anh kỹ thuật</strong>. Đồng thời dùng AI Checker để đảm bảo mắt người dùng nhìn trúng nút CTA ngay trong 3–5 giây đầu.",
+        visual: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-3 bg-white border rounded-xl space-y-2">
+              <div class="font-bold text-slate-900">Ví dụ kiểm duyệt câu chữ (CamRent):</div>
+              <div class="p-2 bg-red-50 border border-red-200 rounded text-[10.5px] text-red-800">
+                ❌ <strong>AI viết lỗi:</strong> "Error: Bạn đã quá hạn deadline 3 ngày, phạt 500k. Status: Locked!"
+              </div>
+              <div class="p-2 bg-emerald-50 border border-emerald-200 rounded text-[10.5px] text-emerald-900">
+                ✅ <strong>Sửa chuẩn (&le;100 ký tự, lịch sự, đúng số):</strong><br>
+                "Quý khách trả muộn 2 ngày (phí 300.000đ). Cảm ơn quý khách đã hoàn tất thanh toán."
+              </div>
+            </div>
+            <div class="p-3 bg-white border rounded-xl space-y-2">
+              <div class="font-bold text-slate-900">Tối ưu AI Checker (Attention Insight):</div>
+              <div class="flex justify-between p-2 bg-red-50 rounded text-[10.5px]">
+                <span>Trước (Ảnh HLV 42% cướp điểm nhìn):</span>
+                <strong class="text-red-700">Clarity 54% · CTA 6% ❌</strong>
+              </div>
+              <div class="flex justify-between p-2 bg-emerald-50 rounded text-[10.5px]">
+                <span>Sau (Bỏ ảnh lớn + tăng khoảng trắng 24px):</span>
+                <strong class="text-emerald-700">Clarity 79% · CTA 23% ✅</strong>
+              </div>
+            </div>
+          </div>`,
+        tip: "Mẹo tính nhanh tiền thuê CamRent: Nhận 10/03, hẹn 13/03 (3 ngày × 350k = 1.050k). Trả 15/03 = trễ <strong>2 ngày</strong> (phí 2 × 150k = <strong>300k</strong>). Tổng 1.350k - cọc 1.000k = thu thêm <strong>350.000đ</strong>!"
+      }
+    };
+
+    function openTopicModal(id) {
+      const data = TOPIC_DETAILS[id];
+      if (!data) return;
+      document.getElementById("modalTag").innerText = data.tag;
+      document.getElementById("modalTitle").innerText = data.title;
+      document.getElementById("modalExplain").innerHTML = data.explain;
+      document.getElementById("modalVisual").innerHTML = data.visual;
+      document.getElementById("modalTip").innerHTML = `💡 <strong>Lưu ý thực hành / đi thi:</strong> ${data.tip}`;
+      document.getElementById("topicDetailModal").classList.remove("hidden");
+    }
+
+    function closeTopicModal() {
+      document.getElementById("topicDetailModal").classList.add("hidden");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeTopicModal();
+    });
+
+    // Khởi tạo
+    filterGlossary();
+    selectTab('map');
+  </script>
+</body>
+</html>
